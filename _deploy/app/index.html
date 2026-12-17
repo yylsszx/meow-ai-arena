@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>meow-ai-arena · AI 算法对抗大赛</title>
+<meta name="description" content="AI 算法对抗大赛完整交互应用：14 集比赛、排行榜、角色图鉴、回放中心、源码资料。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='11' cy='12' r='3.5' fill='%23ffbe5a'/%3E%3Ccircle cx='21' cy='12' r='3.5' fill='%23ffbe5a'/%3E%3Cellipse cx='16' cy='21' rx='6.5' ry='5' fill='%23ffbe5a'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#0c0f16;--bg2:#10141d;--card:#151a26;--card2:#1b2231;--line:rgba(255,190,90,.14);
+  --txt:#e8e2d5;--dim:#9aa0ad;--amber:#ffbe5a;--amber2:#ffd28f;--good:#5ad19a;--bad:#ff7a7a;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;line-height:1.65;-webkit-font-smoothing:antialiased}
+a{color:var(--amber);text-decoration:none}a:hover{text-decoration:underline}
+.wrap{max-width:1160px;margin:0 auto;padding:0 22px}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace}
+
+/* header */
+header.site{position:sticky;top:0;z-index:50;background:rgba(12,15,22,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.nav{max-width:1160px;margin:0 auto;padding:12px 22px;display:flex;align-items:center;gap:22px}
+.logo{font-weight:800;font-size:17px;color:var(--amber2);display:flex;align-items:center;gap:9px;white-space:nowrap}
+.logo .cat{font-size:20px}
+.navlinks{display:flex;gap:4px;flex-wrap:wrap}
+.navlinks a{color:var(--dim);font-size:14px;padding:6px 12px;border-radius:8px;transition:.2s}
+.navlinks a:hover,.navlinks a.on{color:var(--amber2);background:rgba(255,190,90,.1);text-decoration:none}
+.search{margin-left:auto;display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:9px;padding:6px 11px}
+.search input{background:none;border:none;outline:none;color:var(--txt);font-size:13px;width:150px}
+.search input::placeholder{color:#6b7280}
+
+/* hero */
+.hero{padding:56px 0 40px;border-bottom:1px solid var(--line);background:radial-gradient(1200px 320px at 50% -60px,rgba(255,190,90,.12),transparent)}
+.hero h1{font-size:clamp(30px,5vw,50px);font-weight:800;color:var(--amber2);letter-spacing:.01em}
+.hero .lead{color:var(--dim);max-width:820px;margin-top:14px;font-size:15px}
+.stats{display:flex;gap:26px;flex-wrap:wrap;margin-top:26px}
+.stat b{font-family:ui-monospace,monospace;font-size:26px;color:var(--amber2);display:block}
+.stat span{font-size:12px;color:var(--dim)}
+
+/* section */
+.view{display:none;padding:34px 0 70px}
+.view.on{display:block}
+.vhead{display:flex;align-items:baseline;gap:14px;margin-bottom:8px}
+.vhead h2{font-size:24px;color:var(--amber2)}
+.vhead .no{font-family:ui-monospace,monospace;color:var(--amber);font-size:14px}
+.vsub{color:var(--dim);font-size:14px;margin-bottom:24px;max-width:760px}
+
+/* episode grid */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.ep{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:20px;cursor:pointer;transition:transform .18s,border-color .18s,background .18s;position:relative;overflow:hidden}
+.ep:hover{transform:translateY(-3px);border-color:rgba(255,190,90,.45);background:var(--card2)}
+.ep .top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.ep .badge{font-family:ui-monospace,monospace;font-size:12px;color:var(--amber);border:1px solid var(--line);border-radius:7px;padding:3px 9px;background:rgba(255,190,90,.07)}
+.ep .no{font-family:ui-monospace,monospace;font-size:30px;font-weight:800;color:rgba(255,190,90,.16);position:absolute;right:16px;bottom:8px}
+.ep h3{font-size:18px;color:var(--txt);margin-bottom:6px}
+.ep .desc{font-size:13px;color:var(--dim);min-height:56px}
+.ep .foot{display:flex;justify-content:space-between;align-items:center;margin-top:14px;font-size:12px}
+.ep .champ{color:var(--amber2)}
+.ep .games{color:var(--dim);font-family:ui-monospace,monospace}
+.ep .web{font-size:11px;color:var(--good);border:1px solid rgba(90,209,154,.3);border-radius:6px;padding:2px 7px}
+
+/* detail */
+.back{display:inline-flex;align-items:center;gap:6px;color:var(--dim);font-size:13px;cursor:pointer;margin-bottom:18px}
+.back:hover{color:var(--amber)}
+.detail-hero{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start;padding:24px;background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:24px}
+.detail-hero .info{flex:1;min-width:260px}
+.detail-hero h2{font-size:28px;color:var(--amber2);margin-bottom:8px}
+.detail-hero .topic{font-family:ui-monospace,monospace;color:var(--amber);font-size:13px;margin-bottom:14px}
+.detail-hero p{color:var(--dim);font-size:14px}
+.kv{display:flex;gap:30px;margin-top:18px;flex-wrap:wrap}
+.kv div span{display:block;font-size:11px;color:var(--dim)}
+.kv div b{font-size:15px;color:var(--txt)}
+
+/* leaderboard */
+.board{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:20px}
+.board h3{font-size:14px;color:var(--amber2);padding:14px 18px;background:rgba(255,190,90,.06);border-bottom:1px solid var(--line)}
+.board table{width:100%;border-collapse:collapse;font-size:13px}
+.board th,.board td{padding:9px 16px;text-align:left;border-bottom:1px solid rgba(255,190,90,.07)}
+.board th{color:var(--dim);font-size:11px;font-weight:600}
+.board tr:last-child td{border-bottom:none}
+.board td.rank{font-family:ui-monospace,monospace;color:var(--amber);width:52px}
+.board td.score{text-align:right;font-family:ui-monospace,monospace;color:var(--amber2)}
+.bar-cell{position:relative}
+.bar-cell .bar{position:absolute;left:0;top:0;bottom:0;background:rgba(255,190,90,.12);z-index:0}
+.bar-cell span{position:relative;z-index:1}
+
+/* empty */
+.empty{background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:30px;text-align:center;color:var(--dim);font-size:14px}
+.empty a{pointer-events:auto}
+.doclink{display:inline-block;margin-top:10px;font-size:13px;color:var(--amber);border:1px solid var(--line);border-radius:8px;padding:7px 14px}
+
+/* gallery */
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.pill{font-size:13px;color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:6px 14px;cursor:pointer;transition:.2s}
+.pill:hover{color:var(--txt)}
+.pill.on{color:#241a08;background:var(--amber);border-color:var(--amber);font-weight:600}
+.portraits{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px}
+.pcard{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;transition:transform .18s,border-color .18s}
+.pcard:hover{transform:translateY(-3px);border-color:rgba(255,190,90,.4)}
+.pcard img{width:100%;display:block;background:#0a0d14;aspect-ratio:16/9;object-fit:cover}
+.pcard .n{padding:10px 12px;font-size:13px;color:var(--amber2);font-weight:600}
+.express-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.expr{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;text-align:center}
+.expr img{width:100%;display:block;background:#0a0d14}
+.expr .n{padding:8px;font-size:12px;color:var(--dim)}
+
+/* replays */
+.rlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.ritem{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;align-items:center;gap:12px}
+.ritem .ic{font-size:22px}
+.ritem .meta{min-width:0;flex:1}
+.ritem .meta b{font-size:13px;color:var(--txt);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ritem .meta span{font-size:11px;color:var(--dim)}
+.repo-links{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.repo-links a{font-size:12px;border:1px solid var(--line);border-radius:8px;padding:6px 12px;background:var(--card)}
+
+footer{border-top:1px solid var(--line);padding:30px 0 50px;text-align:center;color:var(--dim);font-size:13px}
+.hint-inline{font-size:12px;color:var(--dim);margin-top:8px}
+@media(max-width:640px){
+  .nav{gap:10px}.navlinks{display:none}.search input{width:110px}
+  .hero{padding:40px 0 30px}
+}
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="nav">
+    <div class="logo"><span class="cat">🐱</span> meow-ai-arena</div>
+    <nav class="navlinks" id="nav">
+      <a href="#/" data-v="home" class="on">总览</a>
+      <a href="#/episodes" data-v="episodes">赛事</a>
+      <a href="#/ranks" data-v="ranks">排行榜</a>
+      <a href="#/characters" data-v="characters">角色图鉴</a>
+      <a href="#/replays" data-v="replays">回放中心</a>
+      <a href="#/docs" data-v="docs">资料</a>
+    </nav>
+    <div class="search"><span style="color:#6b7280">🔍</span><input id="q" placeholder="搜索赛事 / 模型…"></div>
+  </div>
+</header>
+
+<div class="hero wrap" id="hero">
+  <h1>AI 算法对抗大赛</h1>
+  <p class="lead">让一群 AI 模型拿到一字不差的同一句提示词，各自写出游戏 bot，再扔进同一个赛场打几万局，看谁最强。这里有全部比赛材料：题目、裁判、原样代码、逐局结果、角色立绘与可在线观看的回放。</p>
+  <div class="stats" id="stats"></div>
+</div>
+
+<main class="wrap">
+  <section class="view on" id="v-home"></section>
+  <section class="view" id="v-episodes"></section>
+  <section class="view" id="v-detail"></section>
+  <section class="view" id="v-ranks"></section>
+  <section class="view" id="v-characters"></section>
+  <section class="view" id="v-replays"></section>
+  <section class="view" id="v-docs"></section>
+</main>
+
+<footer>meow-ai-arena · 网页版应用 · 全部素材与数据来自仓库 · MIT 许可</footer>
+
+<script src="data.js"></script>
+<script>
+(function(){
+  const D=window.MEOW_DATA||{episodes:[],portraits:[],expressions:{},replays:[],characters:[],meta:{}};
+  const $=id=>document.getElementById(id);
+  const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const views=['home','episodes','detail','ranks','characters','replays','docs'];
+  function show(v){
+    views.forEach(x=>$('v-'+x).classList.toggle('on',x===v));
+    document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v||(v==='detail'&&a.dataset.v==='episodes')));
+    $('hero').style.display=(v==='home')?'':'none';
+    window.scrollTo({top:0,behavior:'instant'});
+  }
+
+  // stats
+  $('stats').innerHTML=`
+    <div class="stat"><b>${D.meta.episodeCount||15}</b><span>期节目</span></div>
+    <div class="stat"><b>${(D.meta.totalGames||0).toLocaleString()}</b><span>正式对局</span></div>
+    <div class="stat"><b>${D.meta.replayCount||0}</b><span>在线回放</span></div>
+    <div class="stat"><b>${D.meta.portraitCount||0}</b><span>角色立绘</span></div>`;
+
+  const episodeCard=e=>`
+    <div class="ep" onclick="location.hash='#/ep/${e.id}'">
+      <div class="top"><span class="badge">EP ${esc(e.no)}</span>${e.web?'<span class="web">有网页版</span>':''}</div>
+      <h3>${esc(e.title)}</h3>
+      <div class="desc">${esc(e.desc)}</div>
+      <div class="foot"><span class="champ">👑 ${esc(e.champ)}</span><span class="games">${e.games?e.games.toLocaleString()+' 局':'—'}</span></div>
+      <div class="no">${esc(e.no)}</div>
+    </div>`;
+
+  function renderHome(q){
+    let eps=D.episodes;
+    if(q){const s=q.toLowerCase();eps=eps.filter(e=>(e.title+e.topic+e.desc+e.champ).toLowerCase().includes(s));}
+    $('v-home').innerHTML=`
+      <div class="vhead"><span class="no">01</span><h2>全部赛事</h2></div>
+      <p class="vsub">点开任意一期查看题目、冠军、排行榜与回放。数据来自仓库内各集的正式赛成绩文件。</p>
+      <div class="grid">${eps.map(episodeCard).join('')||'<div class="empty">没有匹配的赛事</div>'}</div>`;
+  }
+
+  function renderEpisodes(){
+    $('v-episodes').innerHTML=`
+      <div class="vhead"><span class="no">02</span><h2>赛事一览</h2></div>
+      <p class="vsub">按集数与场次排列。所有分数口径按各集 README 说明，不同集之间不可直接比较。</p>
+      <div class="grid">${D.episodes.map(episodeCard).join('')}</div>`;
+  }
+
+  function renderDetail(id){
+    const e=D.episodes.find(x=>x.id===id);
+    if(!e){renderEpisodes();return;}
+    let boards=e.boards.map(b=>{
+      const max=Math.max(...b.rows.map(r=>Math.abs(r.score)),1);
+      const rows=b.rows.map(r=>`<tr>
+        <td class="rank">${r.rank||'-'}</td>
+        <td class="bar-cell"><div class="bar" style="width:${Math.max(2,Math.abs(r.score)/max*100)}%"></div><span>${esc(r.name)}</span></td>
+        <td class="score">${r.score>0?'+':''}${r.score}</td></tr>`).join('');
+      return `<div class="board"><h3>${esc(b.title)}</h3><table><thead><tr><th>名次</th><th>模型</th><th style="text-align:right">实力值 / 得分</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+    }).join('');
+    if(!boards) boards=`<div class="empty">本集成绩以专项形式公布（闯关分、局分或盲评等）。<br><a class="doclink" href="../${esc(e.notes)}" target="_blank" rel="noopener">查看官方成绩与说明 →</a></div>`;
+    const web=e.web?`<a class="doclink" href="https://arena.meowllm.top/${e.web}/" target="_blank" rel="noopener">访问原网页版 →</a>`:'';
+    const replay=e.replays?`<a class="doclink" href="#/replays?ep=${e.id}">本集回放 →</a>`:'';
+    $('v-detail').innerHTML=`
+      <div class="back" onclick="history.back()">← 返回</div>
+      <div class="detail-hero">
+        <div class="info">
+          <h2>EP ${esc(e.no)} · ${esc(e.title)}</h2>
+          <div class="topic">目录：${esc(e.topic)}/</div>
+          <p>${esc(e.desc)}</p>
+          <div class="kv">
+            <div><span>冠军</span><b>👑 ${esc(e.champ)}</b></div>
+            <div><span>对局数</span><b>${e.games?e.games.toLocaleString():'—'}</b></div>
+          </div>
+          <div class="repo-links">${web}${replay}<a class="doclink" href="../${esc(e.notes)}" target="_blank" rel="noopener">README →</a></div>
+        </div>
+      </div>
+      <h3 style="margin-bottom:14px;color:var(--amber2)">排行榜</h3>
+      ${boards}`;
+    show('detail');
+  }
+
+  function renderRanks(){
+    let html=`<div class="vhead"><span class="no">03</span><h2>排行榜</h2></div><p class="vsub">汇集各集可直接解析的正式赛榜单。点赛事名可查看详情与完整说明。</p>`;
+    let any=false;
+    D.episodes.forEach(e=>e.boards.forEach(b=>{
+      any=true;
+      const top=b.rows.slice(0,5).map(r=>`<tr><td class="rank">${r.rank}</td><td><a href="#/ep/${e.id}">${esc(r.name)}</a></td><td class="score">${r.score>0?'+':''}${r.score}</td></tr>`).join('');
+      html+=`<div class="board"><h3>EP ${esc(e.no)} ${esc(e.title)} · ${esc(b.title)} <span style="float:right;font-weight:400;color:var(--dim)"><a href="#/ep/${e.id}">完整榜单 →</a></span></h3><table><thead><tr><th>名次</th><th>模型</th><th style="text-align:right">分数</th></tr></thead><tbody>${top}</tbody></table></div>`;
+    }));
+    if(!any) html+='<div class="empty">暂无可解析榜单</div>';
+    $('v-ranks').innerHTML=html;
+  }
+
+  let chFilter='';
+  function renderCharacters(){
+    const groups=Object.keys(D.expressions||{});
+    const pills=['<span class="pill '+(chFilter===''?'on':'')+'" data-f="">全部立绘</span>'].concat(
+      groups.map(g=>`<span class="pill ${chFilter===g?'on':''}" data-f="${esc(g)}">${esc(g)}</span>`)).join('');
+    let body='';
+    if(!chFilter){
+      body=`<div class="portraits">${(D.portraits||[]).map(p=>`<div class="pcard"><img loading="lazy" src="assets/${esc(p)}" alt=""><div class="n">${esc(decodeName(p))}</div></div>`).join('')}</div>`;
+    }else{
+      const files=D.expressions[chFilter]||[];
+      body=`<div class="express-grid">${files.map(f=>`<div class="expr"><img loading="lazy" src="assets/expressions/${esc(chFilter)}/${esc(f)}" alt=""><div class="n">${esc(decodeName(f.replace('.webp','')))}</div></div>`).join('')}</div>`;
+    }
+    $('v-characters').innerHTML=`
+      <div class="vhead"><span class="no">04</span><h2>角色图鉴</h2></div>
+      <p class="vsub">各 AI 模型的角色立绘与表情差分。角色形象设计参考：小叶子XIYZ；美术和制作：喵了个猫了个咪了个猫。</p>
+      <div class="filters" id="chfilters">${pills}</div>${body}`;
+    $('chfilters').querySelectorAll('.pill').forEach(p=>p.onclick=()=>{chFilter=p.dataset.f;renderCharacters();});
+  }
+  function decodeName(s){return String(s).replace(/\.webp$/i,'').replace(/_大_/g,' · ').replace(/_小/g,' 小').replace(/_特大_/g,' · 特大 · ').replace(/_/g,' ');}
+
+  function renderReplays(params){
+    const ep=params.get('ep');
+    let list=D.replays||[];
+    if(ep) list=list.filter(r=>r.ep===ep);
+    const eps=[...new Set((D.replays||[]).map(r=>r.ep))];
+    const filt='<span class="pill '+(!ep?'on':'')+'" data-e="">全部</span>'+eps.map(e=>`<span class="pill ${ep===e?'on':''}" data-e="${e}">${esc(e)}</span>`).join('');
+    $('v-replays').innerHTML=`
+      <div class="vhead"><span class="no">05</span><h2>回放中心</h2></div>
+      <p class="vsub">仓库内的精选回放 HTML 可直接打开观看。点击在新标签页中播放完整回放。</p>
+      <div class="filters" id="rf">${filt}</div>
+      <div class="rlist">${list.map(r=>`<div class="ritem"><div class="ic">▶️</div><div class="meta"><b>${esc(r.name)}</b><span>${esc(r.epTitle)} · ${esc(r.path.split('/')[0])}</span></div><a class="doclink" href="../${esc(r.path)}" target="_blank" rel="noopener">打开</a></div>`).join('')||'<div class="empty">本集暂无独立回放文件</div>'}</div>`;
+    $('rf').querySelectorAll('.pill').forEach(p=>p.onclick=()=>{location.hash='#/replays'+(p.dataset.e?'?ep='+p.dataset.e:'');});
+  }
+
+  function renderDocs(){
+    $('v-docs').innerHTML=`
+      <div class="vhead"><span class="no">06</span><h2>资料与源码</h2></div>
+      <p class="vsub">结构化资料来自仓库。打开后将看到完整原始文档、规则、代码与数据。</p>
+      <div class="grid">
+        ${docCard('项目说明 README','仓库总览、各集一览、上手方法','README.md')}
+        ${docCard('对战平台 arena','通用对战平台与 BT 评分说明','arena/README.md')}
+        ${docCard('评分方法','各集计分口径说明','docs/scoring.md')}
+        ${docCard('开源范围','公开与不公开的内容边界','docs/open-source-scope.md')}
+        ${docCard('美术素材','立绘、表情、提示词与脚本','art/README.md')}
+        ${docCard('体素角色','各家 AI 的体素小人','characters/README.md')}
+        ${docCard('音频清单','背景音乐、音效与配音参数','audio/README.md')}
+        ${docCard('社区投稿','投稿规则与社区榜','community/README.md')}
+      </div>`;
+  }
+  function docCard(t,d,p){return `<div class="ep" onclick="window.open('../${esc(p)}','_blank')"><h3>${esc(t)}</h3><div class="desc">${esc(d)}</div><div class="foot"><span class="mono" style="font-size:11px;color:var(--dim)">${esc(p)}</span><span>↗</span></div></div>`;}
+
+  function route(){
+    const h=location.hash.replace(/^#\/?/,'');
+    const [path,qs]=h.split('?');
+    const params=new URLSearchParams(qs||'');
+    const parts=path.split('/');
+    if(!path||path===''){renderHome($('q').value.trim());show('home');}
+    else if(path==='episodes'){renderEpisodes();show('episodes');}
+    else if(parts[0]==='ep'){renderDetail(parts[1]);}
+    else if(path==='ranks'){renderRanks();show('ranks');}
+    else if(path==='characters'){renderCharacters();show('characters');}
+    else if(path==='replays'){renderReplays(params);show('replays');}
+    else if(path==='docs'){renderDocs();show('docs');}
+    else{renderHome();show('home');}
+  }
+  window.addEventListener('hashchange',route);
+  $('q').addEventListener('input',()=>{if(!location.hash||location.hash==='#/'||location.hash==='#/home'){renderHome($('q').value.trim());}});
+  $('q').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.value.trim()){location.hash='#/episodes';setTimeout(()=>{location.hash='#/';renderHome(e.target.value.trim());},50);}});
+  route();
+})();
+</script>
+</body>
+</html>
